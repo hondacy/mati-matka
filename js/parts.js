@@ -61,3 +61,21 @@ function donateLine(base = ROOT) {
   if (!donateReady()) return '';
   return `<a class="donate-line" href="${base}donate/" onclick="track('donate_open', { from: location.hash || '#/' })">🚀 נהנים מהאפליקציה? ${DONATE.title.replace(' 🚀', '')} – לדף התרומות</a>`;
 }
+
+// ===== the mascot introduces himself: tap him anywhere (hub, top bar, welcome, donate) =====
+const MASCOT_HELLO = 'שלום, אני מתי וכולם קוראים לי מתי-מטקה';
+document.addEventListener('click', (e) => {
+  const m = e.target.closest && e.target.closest('img[src$="mascot.svg"]'); if (!m) return;
+  e.stopPropagation(); e.preventDefault();            // in the top bar, don't also go back to the map
+  document.querySelectorAll('.mascot-bubble').forEach(b => b.remove());
+  const r = m.getBoundingClientRect(), b = document.createElement('div');
+  b.className = 'mascot-bubble'; b.textContent = MASCOT_HELLO;
+  document.body.appendChild(b);
+  const w = b.offsetWidth, x = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2));
+  b.style.left = x + 'px'; b.style.top = (r.bottom + 10) + 'px';
+  b.style.setProperty('--tail', (r.left + r.width / 2 - x) + 'px');
+  m.classList.remove('mascot-hop'); void m.offsetWidth; m.classList.add('mascot-hop');
+  if (typeof Sound !== 'undefined' && Sound.pop) Sound.pop();
+  track('mascot_hello');
+  setTimeout(() => b.classList.add('out'), 3600); setTimeout(() => b.remove(), 4000);
+}, true);

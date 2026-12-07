@@ -574,3 +574,12 @@ body.space-theme {
 .welcome-mascot { display: block; width: 110px; margin: 0 auto -6px; }
 @keyframes mascotBob { 50% { transform: translateY(-6px) rotate(-4deg); } }
 
+
+/* the mascot's speech bubble ("שלום, אני מתי…") */
+img[src$="mascot.svg"] { cursor: pointer; }
+.mascot-bubble { position: fixed; z-index: 80; max-width: min(300px, 90vw); background: #fff; color: var(--ink); border: 3px solid var(--ink); border-radius: 18px;
+  padding: 10px 14px; font-weight: 800; font-size: 1.05rem; line-height: 1.4; text-align: center; box-shadow: 0 8px 20px rgba(0,0,0,.25); animation: bubbleIn .3s ease-out; transition: opacity .4s; }
+.mascot-bubble::before { content: ''; position: absolute; top: -12px; left: calc(var(--tail, 50%) - 10px); border: 10px solid transparent; border-top: 0; border-bottom: 12px solid var(--ink); }
+.mascot-bubble.out { opacity: 0; }
+.mascot-hop { animation: mascotHop .5s ease-out !important; }
+@keyframes mascotHop { 30% { transform: translateY(-10px) rotate(-8deg); } 60% { transform: translateY(0) rotate(5deg); } }
