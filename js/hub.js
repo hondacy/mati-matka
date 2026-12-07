@@ -28,6 +28,7 @@
     <p class="sub">בחרו חלק והתחילו לשחק!</p>
     ${worlds}
     <p class="sub hub-more">עוד חלקים ועולמות בדרך… 🚧</p>
-    <a class="feedback-link" href="${typeof FEEDBACK_URL !== 'undefined' ? FEEDBACK_URL : 'mailto:devforops@gmail.com'}">✉️ שליחת משוב על האפליקציה (פיילוט)</a>`;
+    <a class="feedback-link" href="${typeof FEEDBACK_URL !== 'undefined' ? FEEDBACK_URL : 'mailto:devforops@gmail.com?subject=%D7%9C%D7%92%D7%91%D7%99+%D7%90%D7%A4%D7%9C%D7%99%D7%A7%D7%A6%D7%99%D7%99%D7%AA+%D7%9E%D7%AA%D7%99+%D7%9E%D7%98%D7%A7%D7%94'}">✉️ שליחת משוב על האפליקציה (פיילוט)</a>
+    ${donateLine()}`;
   document.getElementById('starCount').textContent = '⭐ ' + total;
 })();

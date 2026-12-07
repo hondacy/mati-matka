@@ -53,7 +53,7 @@ function track(event, params = {}) {
   try { (window.dataLayer = window.dataLayer || []).push({ event, part: (typeof CFG !== 'undefined' ? CFG.id : 'hub'), ...params }); } catch (e) {}
 }
 
-// ===== donations: a gentle line in the parents board and on each part's finale screen (never in the child's game screens) =====
+// ===== donations: a gentle line at the bottom of the hub, in the parents board and on each part's finale screen (never in the child's game screens) =====
 // Everything stays hidden until DONATE.links has at least one url (Han will send the anonymous Paybox group link).
 const DONATE = {
   title: 'בואו נטוס רחוק יותר ביחד 🚀',
