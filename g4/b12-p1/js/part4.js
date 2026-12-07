@@ -151,11 +151,100 @@ function viewMap() {
       <a class="btn ghost" href="${partURL('g4-b11-p1')}">⬅ לחלק ג׳: בונים בסיס על הירח!</a>
     </div>
     <button class="parents-link" data-go="#/parents">לוח ההורים</button>
+    ${coreHTML()}
     ${robotHTML()}`);
   $('#muteBtn').onclick = (e) => { const m = Sound.toggleMute(); e.target.textContent = m ? '🔇 צלילים כבויים' : '🔊 צלילים פועלים'; };
-  startCarts(); startRobot();
+  startCarts(); startRobot(); startCore();
   const cur = $('.mk.current') || $$('.mk.done').pop();
   if (cur) setTimeout(() => cur.scrollIntoView({ block: 'center', behavior: 'smooth' }), 150);
+}
+
+// ---------- the secret: the comet's burning heart (Han's request) ----------
+// At the very bottom of the page only the top of a red circle shows, its glow breathing. Dragging it UP reveals
+// the heart of the comet – red-to-yellow, with round storms swirling inside. Tapping the centre spills gems and gold.
+// The first time, the gems go into the treasure chest (P.coreFound); after that the treasure only shows.
+const CORE_GEMS = ['ruby', 'topaz', 'sapphire', 'emerald', 'amethyst'];
+const CORE_MIN = 46, CORE_MAX = 400;
+function goldSVG(size = 34) {
+  return `<svg class="gold" viewBox="0 0 40 32" width="${size}" height="${size * .8}" aria-hidden="true">
+    <path d="M4,24 Q2,14 10,10 Q14,3 22,6 Q32,4 36,14 Q40,24 30,28 Q18,31 8,29 Q4,28 4,24 Z" fill="#ffc83c" stroke="#7a4e00" stroke-width="2"/>
+    <path d="M12,13 Q16,9 21,10 M26,12 q4,1 5,5" stroke="#fff6c4" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    <circle cx="14" cy="21" r="2" fill="#e09a00"/><circle cx="26" cy="22" r="2.4" fill="#e09a00"/></svg>`;
+}
+function coreHTML() {
+  // a storm: a round spiral of hot gas that turns slowly
+  const storm = (x, y, r, c, d, rev) => `<g transform="translate(${x},${y})"><g class="storm${rev ? ' rev' : ''}" style="animation-duration:${d}s">
+    <circle r="${r}" fill="${c}" opacity=".45"/>
+    <path d="M0,0 m${r * .9},0 a${r * .9},${r * .9} 0 1 1 ${-r * 1.4},${-r * .5} a${r * .6},${r * .6} 0 1 1 ${r * .9},${r * .3} a${r * .3},${r * .3} 0 1 1 ${-r * .35},${-r * .1}"
+      fill="none" stroke="#fff6c4" stroke-width="${Math.max(2, r / 7).toFixed(1)}" stroke-linecap="round" opacity=".75"/></g></g>`;
+  return `<div class="core-pull" style="height:${CORE_MIN}px" aria-label="משהו זוהר בתחתית השביט">
+    <svg class="core-svg" viewBox="0 0 400 400" preserveAspectRatio="xMidYMin meet" aria-hidden="true">
+      <defs>
+        <radialGradient id="heartg" cx=".5" cy=".5" r=".5">
+          <stop offset="0" stop-color="#fffbe0"/><stop offset=".22" stop-color="#ffe14a"/><stop offset=".55" stop-color="#ff8a1e"/>
+          <stop offset=".85" stop-color="#e3261b"/><stop offset="1" stop-color="#8c0f12"/></radialGradient>
+        <radialGradient id="haloh" cx=".5" cy=".5" r=".5"><stop offset=".6" stop-color="#ff3b1f" stop-opacity=".55"/><stop offset="1" stop-color="#ff3b1f" stop-opacity="0"/></radialGradient>
+      </defs>
+      <circle class="core-halo" cx="200" cy="185" r="200" fill="url(#haloh)"/>
+      <circle cx="200" cy="185" r="165" fill="url(#heartg)"/>
+      <g class="core-spin">
+        ${storm(120, 120, 30, '#ff5a1e', 9)}${storm(285, 140, 24, '#ff7a1e', 7, 1)}${storm(105, 250, 22, '#ffb21e', 8, 1)}
+        ${storm(290, 260, 32, '#e3261b', 11)}${storm(200, 315, 16, '#ff8a1e', 6)}${storm(205, 62, 18, '#ffb21e', 6, 1)}
+      </g>
+      ${storm(200, 185, 40, '#fff6c4', 5)}
+    </svg>
+    <button class="core-heart" aria-label="מרכז השביט"></button>
+    <div class="core-loot"></div>
+    <div class="core-tip" hidden></div>
+  </div>`;
+}
+function startCore() {
+  const w = $('.core-pull'); if (!w) return;
+  const tip = $('.core-tip', w), loot = $('.core-loot', w);
+  const set = (hh) => { w.style.height = hh + 'px'; w.style.setProperty('--open', ((hh - CORE_MIN) / (CORE_MAX - CORE_MIN)).toFixed(3)); };
+  const toBottom = () => scrollTo(0, document.documentElement.scrollHeight);
+  const say = (t) => { tip.textContent = t; tip.hidden = false; };
+  let y0 = null, h0 = CORE_MIN, moved = 0;
+  w.addEventListener('pointerdown', (e) => {
+    if (w.classList.contains('open')) return;
+    y0 = e.clientY; h0 = w.offsetHeight; moved = 0;
+    w.setPointerCapture(e.pointerId); w.classList.add('dragging');
+  });
+  w.addEventListener('pointermove', (e) => {
+    if (y0 === null) return;
+    moved = Math.max(moved, y0 - e.clientY);
+    set(Math.max(CORE_MIN, Math.min(CORE_MAX, h0 + (y0 - e.clientY)))); toBottom();
+  });
+  const end = () => {
+    if (y0 === null) return; y0 = null; w.classList.remove('dragging');
+    if (w.offsetHeight > CORE_MIN + 110) {          // pulled far enough: the heart opens all the way
+      set(CORE_MAX); w.classList.add('open'); Sound.good(); track('secret_core', { step: 'open' });
+      say('🔥 הלב הבוער של השביט! לחצו במרכז');
+      setTimeout(toBottom, 320);
+    } else {
+      set(CORE_MIN);
+      if (moved < 8) { Sound.pop(); say('…משהו זוהר שם למטה. גררו אותו למעלה! ⬆️'); setTimeout(() => { if (!w.classList.contains('open')) tip.hidden = true; }, 2200); }
+    }
+  };
+  w.addEventListener('pointerup', end); w.addEventListener('pointercancel', end);
+  $('.core-heart', w).onclick = (e) => {
+    e.stopPropagation();
+    if (!w.classList.contains('open') || w.classList.contains('spilled')) return;
+    w.classList.add('spilled'); Sound.win(); confetti(60);
+    const items = [...CORE_GEMS.map(id => gemSVG(id, 44, 'loot-gem')), ...Array.from({ length: 4 }, () => goldSVG(38))];
+    loot.innerHTML = shuffle(items).map((s, k) => {
+      const a = (k / items.length) * Math.PI * 2 - Math.PI / 2, d = 92 + (k % 2) * 34;
+      return `<span class="loot" style="--dx:${(Math.cos(a) * d).toFixed(0)}px;--dy:${(Math.sin(a) * d).toFixed(0)}px;animation-delay:${k * 60}ms">${s}</span>`;
+    }).join('');
+    if (!P.coreFound) {
+      P.coreFound = true; if (!P.gems) P.gems = {};
+      CORE_GEMS.forEach(id => P.gems[id] = (P.gems[id] || 0) + 1); save();
+      say(`💎 אוצר סודי! ${CORE_GEMS.length} אבני חן נכנסו לתיבה`);
+      const btn = $('.row [data-go="#/chest"]'), n = Object.values(P.gems).reduce((a, b) => a + b, 0);
+      if (btn) btn.textContent = `🧰 תיבת האוצר · ${n} 💎`;
+    } else say('✨ אתם כבר מכירים את הסוד של השביט!');
+    track('secret_core', { step: 'treasure' });
+  };
 }
 
 // ---------- mine carts on the rails: tap = turbo ride with sparks; all three on turbo = combo -> new skin ----------

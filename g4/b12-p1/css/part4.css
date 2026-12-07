@@ -79,3 +79,29 @@ body.mine-theme { background-image: radial-gradient(circle at 15% 6%, rgba(255,2
 .gem.bob { animation: thumbFloat 2.4s ease-in-out infinite; }
 .gem.bob:nth-child(2n) { animation-delay: -1.2s; }
 @keyframes thumbFloat { 50% { transform: translateY(-8px); } }
+
+/* ===== the secret: the comet's burning heart, hidden at the very bottom of the map (drag up to open) ===== */
+.core-pull { position: relative; width: 100vw; margin: 34px calc(50% - 50vw) -60px; overflow: hidden; touch-action: none; cursor: grab;
+  transition: height .35s cubic-bezier(.2,.9,.3,1.2); --open: 0; }
+.core-pull.dragging { transition: none; cursor: grabbing; }
+.core-svg { position: absolute; left: 50%; top: 0; width: min(100%, 420px); height: 400px; transform: translateX(-50%); overflow: visible;
+  filter: drop-shadow(0 0 calc(6px + 18px * var(--open)) rgba(255,60,30,.9)); }
+.core-halo { animation: coreBreath 2.2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes coreBreath { 0%, 100% { opacity: .35; transform: scale(.94); } 50% { opacity: 1; transform: scale(1.04); } }
+.core-pull:not(.open):not(.dragging) .core-svg { animation: corePulse 2.2s ease-in-out infinite; }
+@keyframes corePulse { 50% { filter: drop-shadow(0 0 26px rgba(255,80,30,1)) brightness(1.25); } }
+.core-spin { animation: spin 60s linear infinite; transform-box: view-box; transform-origin: 200px 185px; }
+.storm { animation: spin 8s linear infinite; transform-box: fill-box; transform-origin: center; }
+.storm.rev { animation-direction: reverse; }
+.core-heart { position: absolute; left: 50%; top: 185px; width: 96px; height: 96px; transform: translate(-50%, -50%); border-radius: 50%;
+  border: none; background: transparent; pointer-events: none; z-index: 2; }
+.core-pull.open .core-heart { pointer-events: auto; animation: heartBeat 1.2s ease-in-out infinite; box-shadow: 0 0 0 0 rgba(255,246,196,.7); }
+.core-pull.spilled .core-heart { animation: none; }
+@keyframes heartBeat { 50% { box-shadow: 0 0 30px 14px rgba(255,246,196,.65); } }
+.core-loot { position: absolute; left: 50%; top: 185px; width: 0; height: 0; z-index: 3; pointer-events: none; }
+.loot { position: absolute; left: 0; top: 0; transform: translate(-50%, -50%) scale(.2); opacity: 0;
+  animation: lootOut .7s cubic-bezier(.2,1.4,.4,1) forwards; filter: drop-shadow(0 0 8px rgba(255,246,196,.9)); }
+.loot svg { display: block; }
+@keyframes lootOut { to { opacity: 1; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1); } }
+.core-tip { position: absolute; left: 50%; top: 8px; transform: translateX(-50%); z-index: 4; width: max-content; max-width: 92vw; text-align: center;
+  background: rgba(20,10,20,.82); color: #ffe58a; font-weight: 800; padding: 5px 12px; border-radius: 14px; pointer-events: none; font-size: .92rem; }
