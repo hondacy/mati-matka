@@ -138,7 +138,7 @@ function bindBirds() {
       const body = $('.bird-body', b), scene = $('.scene');
       const i = +b.dataset.i, fall = (GROUND_Y - BIRD_POS[i][1]) / SCENE_H * scene.clientHeight;
       Sound.bad(); b.classList.add('hit');
-      creatureActivated('birds', $$('.bird'), $$('.bird.hit').length === 3, 'ציפורים');
+      creatureActivated('birds', $$('.bird'), $$('.bird.hit').length === 3, 'ציפורים', b);
       await body.animate([{ transform: 'translateY(0) rotate(0)' }, { transform: 'translateY(-14px) rotate(540deg)', offset: .35 },
         { transform: `translateY(${fall}px) rotate(1260deg)` }], { duration: 1500, easing: 'ease-in', fill: 'forwards' }).finished;
       Sound.unpop(); b.style.setProperty('--fy', `${fall - 12}px`); b.classList.add('ko');

@@ -275,7 +275,7 @@ function startFish() {
     const s = st[i]; if (s.mode !== 'swim') return;
     s.mode = 'dizzy'; s.until = performance.now() + 4200; s.vx = (Math.random() < 0.5 ? -1 : 1) * (4 + Math.random() * 3); s.vy = -(8 + Math.random() * 4);
     f.classList.add('dizzy'); Sound.bad();
-    creatureActivated('fish', fish, st.every(x => x.mode === 'dizzy'), 'דגים');
+    creatureActivated('fish', fish, st.every(x => x.mode === 'dizzy'), 'דגים', f);
   });
   const step = (now) => {
     if (myLoop !== floatLoop || !document.body.contains(fish[0])) return;

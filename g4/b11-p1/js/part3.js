@@ -135,7 +135,7 @@ function startRovers() {
   els.forEach((el, i) => el.onclick = () => {
     const s = st[i]; if (s.air) return;
     s.air = true; s.vy = -5.2; el.classList.add('air'); Sound.pop();
-    creatureActivated('rovers', els, st.every(x => x.air), 'רוברים');
+    creatureActivated('rovers', els, st.every(x => x.air), 'רוברים', el);
   });
   const step = () => {
     if (myLoop !== roverLoop || !document.body.contains(els[0])) return;
@@ -314,7 +314,7 @@ function finale(score, n, stars) {
       <p class="sub" style="font-size:1.25rem">כיפת מגורים, חממה, פאנלים סולריים, מחסן קרח ותחנת תקשורת – הכל עומד!<br>מהנדסי ירח מעולים!</p>
       <div class="result-stars">${starsHTML(stars)}</div>
       <p class="sub">${score} תשובות נכונות מתוך ${n} בבדיקה האחרונה · סה״כ ${totalStars()} ⭐</p>
-      <div class="row"><button class="btn green" data-go="#/">לבסיס שלי 🌙</button><button class="btn" data-go="#/explore">🔭 סיור בירח</button></div>
+      <div class="row"><button class="btn green" data-go="#/">לבסיס שלי 🌙</button><button class="btn" data-go="#/explore">🔭 סיור בירח</button><a class="btn" href="${partURL('g4-b12-p1')}">להמשך: כורים אבני חן בשביטים! ☄️</a></div>
       ${donateLine()}
     </div>`);
 }

@@ -1,6 +1,7 @@
 // ===== Shared: skins (texture + colour) for the playful home-screen creatures, a combo toast, and a skin collection =====
-// Tap all three creatures (birds in part 1, fish in part 2) so they are "activated" at the same time
-// -> COMBO! all three get a new texture and colour. Each combo unlocks the next skin; the choice is saved.
+// Tap all three creatures within a time window -> COMBO! all three get a new texture and colour.
+// GRADED: every part has its own 3 skins and a shorter window (part 1: 3 s … part 4: 1.6 s – about as fast as a
+// 9–10-year-old can tap three moving targets; don't go below ~1.5 s). Each combo unlocks the next skin; the choice is saved.
 // Elements to recolour carry class="skin" (main colour) or class="skin2" (secondary colour).
 
 const SKINS = [
@@ -12,8 +13,20 @@ const SKINS = [
   { name: 'זיגזג', kind: 'zigzag', pal: [['#ffc83c', '#2d3454'], ['#ff8a3d', '#7c5cd6'], ['#8be0a8', '#f05478']] },
   { name: 'משבצות', kind: 'checker', pal: [['#2d3454', '#ffffff'], ['#f05478', '#ffe28a'], ['#22a6b3', '#ffc83c']] },
   { name: 'גלקסיה', kind: 'galaxy' },
-  { name: 'להבה', kind: 'flame' }
+  { name: 'להבה', kind: 'flame' },
+  { name: 'קרח', kind: 'ice' },
+  { name: 'ניאון', kind: 'neon' },
+  { name: 'שיש', kind: 'marble', pal: [['#f4f1ea', '#9aa6c2'], ['#e8e0d0', '#b08a5a'], ['#e6ecf5', '#6b7fa6']] },
+  { name: 'הסוואה', kind: 'camo', pal: [['#6b8e4e', '#3e5a2b'], ['#c2a46b', '#7a5c33'], ['#7f8c99', '#3d4653']] }
 ];
+// per group: how fast all three must be tapped (ms), and which 3 skins it collects (indices into SKINS; 0 = regular)
+const GROUP_COMBO = {
+  birds:  { window: 3000, skins: [0, 1, 2, 3], three: 'שלוש' },      // part 1
+  fish:   { window: 2500, skins: [0, 4, 5, 6], three: 'שלושת' },     // part 2
+  rovers: { window: 2000, skins: [0, 7, 8, 9], three: 'שלושת' },     // part 3
+  carts:  { window: 1600, skins: [0, 10, 11, 12], three: 'שלוש' }    // part 4
+};
+const groupSkins = (group) => (GROUP_COMBO[group] ? GROUP_COMBO[group].skins : SKINS.map((_, i) => i));
 
 function skinDefs(group, idx) {
   const s = SKINS[idx]; if (s.kind === 'none') return '';
@@ -30,6 +43,10 @@ function skinDefs(group, idx) {
       case 'gold': body = `<linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff6c2"/><stop offset=".35" stop-color="#ffc83c"/><stop offset=".6" stop-color="#c98a00"/><stop offset=".85" stop-color="#ffe28a"/><stop offset="1" stop-color="#b37400"/></linearGradient>`; break;
       case 'rainbow': body = `<linearGradient id="${id}" x1="0" y1="0" x2="1" y2="0" gradientTransform="rotate(${i * 30})">${['#f05478', '#ff8a3d', '#ffc83c', '#3cb371', '#22a6b3', '#7c5cd6'].map((c, k) => `<stop offset="${k / 5}" stop-color="${c}"/>`).join('')}</linearGradient>`; break;
       case 'galaxy': body = `<pattern id="${id}" width="16" height="16" patternUnits="userSpaceOnUse"><rect width="16" height="16" fill="${['#1b1f4a', '#2a1550', '#0f2d4a'][i]}"/><circle cx="4" cy="4" r="1.3" fill="#fff"/><circle cx="12" cy="9" r=".9" fill="#ffe28a"/><circle cx="7" cy="13" r=".8" fill="#bfe9ff"/><circle cx="13" cy="2" r="2.6" fill="#b14cff" opacity=".5"/></pattern>`; break;
+      case 'ice': body = `<linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".4" stop-color="#bfe9ff"/><stop offset=".7" stop-color="#7fd0f0"/><stop offset="1" stop-color="#e9fbff"/></linearGradient>`; break;
+      case 'neon': body = `<linearGradient id="${id}" x1="0" y1="0" x2="1" y2="0" gradientTransform="rotate(${30 + i * 20})"><stop offset="0" stop-color="#ff3cac"/><stop offset=".5" stop-color="#784ba0"/><stop offset="1" stop-color="#2b86c5"/></linearGradient>`; break;
+      case 'marble': body = `<pattern id="${id}" width="24" height="24" patternUnits="userSpaceOnUse"><rect width="24" height="24" fill="${a}"/><path d="M0,6 Q8,2 12,9 T24,8 M0,18 Q6,14 12,20 T24,17" stroke="${b}" stroke-width="1.2" fill="none" opacity=".8"/></pattern>`; break;
+      case 'camo': body = `<pattern id="${id}" width="20" height="20" patternUnits="userSpaceOnUse"><rect width="20" height="20" fill="${a}"/><path d="M2,4 q4,-3 7,1 q2,4 -3,5 q-5,0 -4,-6 Z M12,12 q5,-2 6,3 q0,4 -5,3 q-3,-2 -1,-6 Z" fill="${b}"/></pattern>`; break;
       case 'flame': body = `<linearGradient id="${id}" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#d7263d"/><stop offset=".45" stop-color="#ff8a3d"/><stop offset=".8" stop-color="#ffc83c"/><stop offset="1" stop-color="#fff3b0"/></linearGradient>`; break;
     }
     out += body;
@@ -37,13 +54,19 @@ function skinDefs(group, idx) {
   return out;
 }
 
+// state: cur / unlocked are positions in the group's own list (groupSkins), not indices into SKINS
 function skinState(group) {
-  try { return JSON.parse(localStorage.getItem('mm_skins_' + group)) || { cur: 0, unlocked: 1, combos: 0 }; } catch (e) { return { cur: 0, unlocked: 1, combos: 0 }; }
+  let st;
+  try { st = JSON.parse(localStorage.getItem('mm_skins_' + group)) || { cur: 0, unlocked: 1, combos: 0 }; } catch (e) { st = { cur: 0, unlocked: 1, combos: 0 }; }
+  const n = groupSkins(group).length;
+  if (st.v !== 2) { st.v = 2; st.unlocked = Math.min(st.unlocked || 1, n); st.cur = Math.min(st.cur || 0, st.unlocked - 1); }   // older saves had 9 shared skins
+  return st;
 }
 function saveSkinState(group, st) { try { localStorage.setItem('mm_skins_' + group, JSON.stringify(st)); } catch (e) {} }
 
-// paint the three creatures (els[i]) with skin idx
-function applySkin(group, els, idx) {
+// paint the three creatures (els[i]) with the group's skin number `pos`
+function applySkin(group, els, pos) {
+  const idx = groupSkins(group)[pos] ?? 0;
   let defs = document.getElementById('skin-defs');
   if (!defs) {
     defs = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -64,26 +87,36 @@ function applySkin(group, els, idx) {
   });
 }
 
-// one creature was activated: show a tip the first time, and fire the combo when all three are active
-function creatureActivated(group, els, allActive, label) {
-  const st = skinState(group);
+// one creature was activated (`el` = the one just tapped). With a time window (GROUP_COMBO) the combo fires when all
+// three were tapped within the window; otherwise the caller's `allActive` decides.
+const threeWord = (group) => (GROUP_COMBO[group] && GROUP_COMBO[group].three) || 'שלושת';   // 'שלוש הציפורים' / 'שלושת הדגים'
+const comboSecs = (group) => GROUP_COMBO[group] ? (GROUP_COMBO[group].window / 1000).toString().replace(/\.0$/, '') : '';
+function creatureActivated(group, els, allActive, label, el) {
+  const st = skinState(group), cfg = GROUP_COMBO[group];
+  if (cfg && el) {
+    const now = performance.now(); el._tapAt = now;
+    allActive = els.every(e => e._tapAt && now - e._tapAt <= cfg.window);
+  }
   if (!allActive) {
-    if (!st.tip) { st.tip = 1; saveSkinState(group, st); showToast(`💡 טיפ: הפעילו את שלושת ה${label} ביחד – ותגלו הפתעה!`); }
+    if (!st.tip) { st.tip = 1; saveSkinState(group, st); showToast(`💡 טיפ: הפעילו את ${threeWord(group)} ה${label} ${cfg ? `תוך ${comboSecs(group)} שניות` : 'ביחד'} – ותגלו הפתעה!`); }
     return false;
   }
+  els.forEach(e => { e._tapAt = 0; });
+  const list = groupSkins(group);
   st.combos = (st.combos || 0) + 1;
-  const isNew = st.unlocked < SKINS.length;
+  const isNew = st.unlocked < list.length;
   if (isNew) { st.unlocked++; st.cur = st.unlocked - 1; }
-  else st.cur = 1 + (st.cur % (SKINS.length - 1));       // all unlocked: keep cycling (skip "regular")
+  else st.cur = 1 + (st.cur % (list.length - 1));       // all unlocked: keep cycling (skip "regular")
   saveSkinState(group, st);
   applySkin(group, els, st.cur);
-  els.forEach(el => { el.classList.remove('combo-flash'); void el.offsetWidth; el.classList.add('combo-flash'); });
+  els.forEach(e => { e.classList.remove('combo-flash'); void e.offsetWidth; e.classList.add('combo-flash'); });
   Sound.win(); if (typeof confetti === 'function') confetti(90);
-  const have = Math.min(st.unlocked, SKINS.length) - 1, total = SKINS.length - 1;
+  const have = Math.min(st.unlocked, list.length) - 1, total = list.length - 1;
   const btn = document.getElementById('skinBtn'); if (btn) btn.textContent = `🎨 סקינים ${have}/${total}`;
+  const name = SKINS[list[st.cur]].name;
   showToast(isNew
-    ? `🎉 קומבו! ה${label} קיבלו סקין חדש: <b>${SKINS[st.cur].name}</b><br><small>אספתם ${have} מתוך ${total} סקינים</small>`
-    : `🎉 קומבו! סקין: <b>${SKINS[st.cur].name}</b><br><small>אספתם את כל ${total} הסקינים! 🏆</small>`, 3600);
+    ? `🎉 קומבו! ה${label} קיבלו סקין חדש: <b>${name}</b><br><small>אספתם ${have} מתוך ${total} סקינים</small>`
+    : `🎉 קומבו! סקין: <b>${name}</b><br><small>אספתם את כל ${total} הסקינים! 🏆</small>`, 3600);
   return true;
 }
 
@@ -97,17 +130,17 @@ function showToast(html, ms = 3000) {
 
 // a small button on the home screen: shows the collection and lets the child switch between unlocked skins
 function skinButtonHTML(group) {
-  const st = skinState(group), total = SKINS.length - 1;
-  return `<button class="btn ghost skin-btn" id="skinBtn" data-group="${group}">🎨 סקינים ${Math.min(st.unlocked, SKINS.length) - 1}/${total}</button>`;
+  const st = skinState(group), n = groupSkins(group).length, total = n - 1;
+  return `<button class="btn ghost skin-btn" id="skinBtn" data-group="${group}">🎨 סקינים ${Math.min(st.unlocked, n) - 1}/${total}</button>`;
 }
 function bindSkinButton(group, getEls, label) {
   const b = document.getElementById('skinBtn'); if (!b) return;
   b.onclick = () => {
     const st = skinState(group);
-    if (st.unlocked <= 1) { showToast(`🔒 עוד אין סקינים. הפעילו את שלושת ה${label} ביחד כדי לזכות בסקין ראשון!`); return; }
+    if (st.unlocked <= 1) { showToast(`🔒 עוד אין סקינים. הפעילו את ${threeWord(group)} ה${label} ${GROUP_COMBO[group] ? `תוך ${comboSecs(group)} שניות` : 'ביחד'} כדי לזכות בסקין ראשון!`); return; }
     st.cur = (st.cur + 1) % st.unlocked; saveSkinState(group, st);
     applySkin(group, getEls(), st.cur); Sound.pop();
-    showToast(`🎨 סקין: <b>${SKINS[st.cur].name}</b>`, 1600);
+    showToast(`🎨 סקין: <b>${SKINS[groupSkins(group)[st.cur]].name}</b>`, 1600);
   };
 }
 
@@ -128,6 +161,13 @@ const ACCESSORIES = {
     { name: 'שפם', svg: `<path d="M100,99 q-8,-6 -16,0 q-6,5 -12,-1 q6,10 16,6 q8,-3 12,-5 q4,2 12,5 q10,4 16,-6 q-6,6 -12,1 q-8,-6 -16,0 Z" fill="#8a7d72"/>` },
     { name: 'כתר', svg: `<path d="M82,58 L86,40 L94,52 L100,36 L106,52 L114,40 L118,58 Z" fill="#ffc83c" stroke="#2d3454" stroke-width="3" stroke-linejoin="round"/><circle cx="100" cy="49" r="3" fill="#f05478"/>` },
     { name: 'כובע מסיבה', svg: `<path d="M100,24 L88,56 L112,56 Z" fill="#3cb371" stroke="#2d3454" stroke-width="3" stroke-linejoin="round"/><path d="M95,38 l10,4 M92,48 l16,5" stroke="#ffc83c" stroke-width="3"/><circle cx="100" cy="23" r="4.5" fill="#f05478" stroke="#2d3454" stroke-width="2"/>` }
+  ],
+  robot: [ // viewBox 0 0 140 160 – helmet top y≈0-22, eyes at (56,41) (84,41), mouth y≈58, chest y≈64-130
+    { name: 'משקפי שמש', svg: `<rect x="44" y="30" width="24" height="20" rx="6" fill="#2d3454"/><rect x="72" y="30" width="24" height="20" rx="6" fill="#2d3454"/><path d="M68,38 h4" stroke="#2d3454" stroke-width="4"/><path d="M48,34 h7 M76,34 h7" stroke="#fff" stroke-width="2" opacity=".6"/>` },
+    { name: 'עניבת פרפר', svg: `<path d="M70,72 L52,63 L52,81 Z M70,72 L88,63 L88,81 Z" fill="#f05478" stroke="#2d3454" stroke-width="3" stroke-linejoin="round"/><circle cx="70" cy="72" r="5" fill="#ffc83c" stroke="#2d3454" stroke-width="2"/>` },
+    { name: 'שפם', svg: `<path d="M70,54 q-8,-6 -16,0 q-6,5 -12,-1 q6,10 16,6 q8,-3 12,-5 q4,2 12,5 q10,4 16,-6 q-6,6 -12,1 q-8,-6 -16,0 Z" fill="#3b2a20"/>` },
+    { name: 'כתר', svg: `<path d="M44,14 L48,-8 L58,6 L70,-12 L82,6 L92,-8 L96,14 Z" fill="#ffc83c" stroke="#2d3454" stroke-width="3" stroke-linejoin="round"/><circle cx="70" cy="2" r="4" fill="#f05478"/>` },
+    { name: 'כובע מסיבה', svg: `<path d="M70,-34 L54,8 L86,8 Z" fill="#7c5cd6" stroke="#2d3454" stroke-width="3" stroke-linejoin="round"/><path d="M64,-14 l12,4 M60,-2 l20,6" stroke="#ffc83c" stroke-width="3"/><circle cx="70" cy="-35" r="5" fill="#f05478" stroke="#2d3454" stroke-width="2"/>` }
   ],
   alien: [ // viewBox 0 0 140 160 – three eyes at (48,64) (70,54) (92,64), mouth y≈88, top of head y≈26
     { name: 'משקפי שמש', svg: `<rect x="34" y="56" width="26" height="16" rx="6" fill="#2d3454"/><rect x="57" y="44" width="26" height="18" rx="6" fill="#2d3454"/><rect x="80" y="56" width="26" height="16" rx="6" fill="#2d3454"/><path d="M38,59 h7 M61,47 h7 M84,59 h7" stroke="#fff" stroke-width="2" opacity=".6"/>` },

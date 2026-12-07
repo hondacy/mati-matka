@@ -1,17 +1,19 @@
 // Caches the app shell so the site opens fast and works offline.
 // Videos are not cached here (they stream from the server).
-const CACHE = 'mm-shell-v22';
+const CACHE = 'mm-shell-v24';
 const SHELL = [
   // the hub + shared engine
   './', 'index.html', 'manifest.webmanifest', 'css/style.css',
   'js/sound.js', 'js/util.js', 'js/games.js', 'js/skins.js', 'js/parts.js', 'js/hub.js', 'js/core.js', 'js/welcome.js',
-  'img/icon.svg', 'img/icon-192.png', 'img/icon-512.png', 'img/mascot.svg', 'img/world-g4.svg', 'img/part1.svg', 'img/part2.svg', 'img/part3.svg', 'donate/', 'donate/index.html',
+  'img/icon.svg', 'img/icon-192.png', 'img/icon-512.png', 'img/mascot.svg', 'img/world-g4.svg', 'img/part1.svg', 'img/part2.svg', 'img/part3.svg', 'img/part4.svg', 'donate/', 'donate/index.html',
   // g4/b10-p1: בונים את טיל החץ!
   'g4/b10-p1/', 'g4/b10-p1/index.html', 'g4/b10-p1/js/data.js', 'g4/b10-p1/js/scene.js', 'g4/b10-p1/js/part1.js',
   // g4/b10-p2: מנווטים למטרה!
   'g4/b10-p2/', 'g4/b10-p2/index.html', 'g4/b10-p2/css/part2.css', 'g4/b10-p2/js/data.js', 'g4/b10-p2/js/part2.js',
   // g4/b11-p1: בונים בסיס על הירח!
-  'g4/b11-p1/', 'g4/b11-p1/index.html', 'g4/b11-p1/css/part3.css', 'g4/b11-p1/js/data.js', 'g4/b11-p1/js/part3.js', 'g4/b11-p1/js/moonpan.js'];
+  'g4/b11-p1/', 'g4/b11-p1/index.html', 'g4/b11-p1/css/part3.css', 'g4/b11-p1/js/data.js', 'g4/b11-p1/js/part3.js', 'g4/b11-p1/js/moonpan.js',
+  // g4/b12-p1: כורים אבני חן בשביטים!
+  'g4/b12-p1/', 'g4/b12-p1/index.html', 'g4/b12-p1/css/part4.css', 'g4/b12-p1/js/data.js', 'g4/b12-p1/js/part4.js'];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(
   caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())));

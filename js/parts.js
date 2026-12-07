@@ -3,7 +3,7 @@
 // Folders are grouped by grade (g4/, g5/ …) – the grade itself is NEVER shown to the child (so older kids who need it aren't put off).
 // On screen, each grade is a "world" named after its first part.
 const COLLECTIONS = [
-  { id: 'g4', title: 'בונים את טיל החץ!', sub: 'מהמעבדה, דרך החלל ועד הירח', icon: 'img/world-g4.svg' }
+  { id: 'g4', title: 'בונים את טיל החץ!', sub: 'מהמעבדה, דרך החלל והירח – ועד השביטים', icon: 'img/world-g4.svg' }
 ];
 // the site root, worked out from where this file was loaded (works from the hub, from g4/b10-p1/ and from any deeper folder)
 const ROOT = (document.currentScript && document.currentScript.src || '').replace(/js\/parts\.js(\?.*)?$/, '') || '/';
@@ -25,6 +25,12 @@ const PARTS = [
     title: 'בונים בסיס על הירח!', sub: 'נוחתים על הירח ובונים בסיס – מודול אחרי מודול!',
     book: 'ספר 11', key: 'mm_progress_g4b11p1', total: 5,
     topics: ['השוואת שברים', 'חיבור וחיסור שברים', 'כפל וחילוק – חוק הפילוג וכפל במאונך', 'סימני התחלקות ב־3, ב־6 וב־9', 'בעיות מילוליות דו־שלביות']
+  },
+  {
+    id: 'g4-b12-p1', internal: "כיתה ד' ספר 12 חלק 1", label: "חלק ד'", coll: 'g4', path: 'g4/b12-p1/', icon: 'img/part4.svg',
+    title: 'כורים אבני חן בשביטים!', sub: 'תופסים שביטים ליד הירח, חופרים פנימה – ומוצאים אבנים יקרות!',
+    book: 'ספר 12', key: 'mm_progress_g4b12p1', total: 5,
+    topics: ['שברים – חלק מכמות', 'כפל במאונך, חילוק עם שארית וחילוק במאונך', 'מספרים ראשוניים ומספרים פריקים', 'חקר נתונים וניתוח סיכויים', 'חזקות']
   }
 ];
 const APP_NAME = 'מתי מטקה';   // the app's name and mascot (img/mascot.svg, icon img/icon.svg) – shown everywhere

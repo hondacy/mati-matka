@@ -117,9 +117,10 @@ function viewGame(id) {
   function render() {
     const R = rounds[r], G = GAME_TYPES[R.type];
     roundMistakes = 0; locked = false;
+    const MINE = CFG.mine;   // optional per-part game wrapper (part 4: dig for the gem, then strike the right answer to mine it)
     h(`<h2>🔧 ${st.game.title}</h2>
-      <div class="progress"><div style="width:${(r / rounds.length) * 100}%"></div></div>
-      <div class="card" id="card">${G.html(R)}
+      ${MINE ? MINE.top(r, rounds.length) : `<div class="progress"><div style="width:${(r / rounds.length) * 100}%"></div></div>`}
+      <div class="card ${MINE ? 'mine-card' : ''}" id="card" ${MINE ? 'hidden' : ''}>${MINE ? MINE.rockHTML(r) : ''}${G.html(R)}
         <div class="feedback" id="fb"></div>
         ${G.choice || G.selfDriven ? '' : '<div class="row"><button class="btn orange" id="check">בדיקה ✓</button></div>'}
       </div>`);
@@ -127,6 +128,7 @@ function viewGame(id) {
     if (G.bind) G.bind(card, R, { check: (k, btn) => check(R, k, btn) });
     if (G.choice) $$('.opt', card).forEach(b => b.onclick = () => check(R, +b.dataset.k, b));
     else if ($('#check')) $('#check').onclick = () => check(R);
+    if (MINE) MINE.dig($('#mine'), r, () => { card.hidden = false; showBelow(card); });
   }
 
   function check(R, k, btn) {
@@ -142,12 +144,14 @@ function viewGame(id) {
       fb.innerHTML = pick(['נכון! 🎉', 'מצוין! ⭐', 'כל הכבוד! 👏', 'בדיוק! 🙌']) + (res.msg ? `<div class="fb-msg">${res.msg}</div>` : '');
       $$('button', card).forEach(b => b.disabled = true);
       showBelow(fb);
-      setTimeout(() => { r++; r < rounds.length ? render() : finish(); }, res.msg ? 2200 : 1500);
+      const extra = CFG.mine ? CFG.mine.win(card, roundMistakes, r) : 0;
+      setTimeout(() => { r++; r < rounds.length ? render() : finish(); }, (res.msg ? 2200 : 1500) + extra);
     } else {
       Sound.bad(); mistakes++; roundMistakes++;
       if (btn) { btn.classList.add('wrong'); btn.disabled = true; }
       fb.className = 'feedback bad'; fb.textContent = res.hint;
       card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake');
+      if (CFG.mine) CFG.mine.miss(card, roundMistakes);
       showBelow(fb);
     }
   }
