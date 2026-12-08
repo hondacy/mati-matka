@@ -211,7 +211,7 @@ function funConsole() {
   const play = (id) => {
     $('.fun-body', ov).innerHTML = `<div class="gc-top"><b id="gcScore">0</b> נקודות · שיא ${(s.hi || {})[id] || 0}</div>
       <canvas class="gc" width="300" height="${id === 'blocks' ? 480 : 360}"></canvas>
-      <div class="gc-pad" dir="ltr">${id === 'blocks' ? '<button data-k="L" aria-label="שמאלה">⬅️</button><button data-k="U" aria-label="לסובב">🔄</button><button data-k="D" aria-label="למטה">⬇️</button><button data-k="X" aria-label="להפיל">⏬</button><button data-k="R" aria-label="ימינה">➡️</button>'
+      <div class="gc-pad pad-${id}" dir="ltr">${id === 'blocks' ? '<button data-k="L" aria-label="שמאלה">⬅️</button><button data-k="U" aria-label="לסובב">🔄</button><button data-k="D" aria-label="למטה">⬇️</button><button data-k="X" aria-label="להפיל">⏬</button><button data-k="R" aria-label="ימינה">➡️</button>'
         : id === 'snake' ? '<button data-k="L" aria-label="שמאלה">⬅️</button><button data-k="U" aria-label="למעלה">⬆️</button><button data-k="D" aria-label="למטה">⬇️</button><button data-k="R" aria-label="ימינה">➡️</button>' : '<button data-k="L" aria-label="שמאלה">⬅️</button><button data-k="R" aria-label="ימינה">➡️</button>'}</div>
       <div class="row"><button class="btn ghost" id="gcBack">⬅ לתפריט</button></div>`;
     const cv = $('.gc', ov), score = (n) => { $('#gcScore', ov).textContent = n; };
