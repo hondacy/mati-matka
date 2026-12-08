@@ -3,7 +3,7 @@ body.moon-theme { background-image: radial-gradient(circle at 80% 8%, rgba(95,18
 .scene.moon { box-shadow: none; border-radius: 0; max-width: none; margin: 0; }
 
 /* the moon tour as part of the background: drag the base sideways to reach other places on the Moon */
-.moonpan { display: flex; direction: ltr; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x proximity; max-width: 480px; margin: 0 auto;
+.moonpan { position: relative; /* offsetLeft of the panels is measured from the strip */ display: flex; direction: ltr; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x proximity; max-width: 480px; margin: 0 auto;
   border-radius: 28px; box-shadow: 0 0 0 3px rgba(207,203,194,.3), 0 10px 40px rgba(0,0,0,.5); scrollbar-width: none; overscroll-behavior-x: contain; cursor: grab; }
 .moonpan::-webkit-scrollbar { display: none; }
 .moonpan.dragging { scroll-snap-type: none; cursor: grabbing; user-select: none; }

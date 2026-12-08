@@ -105,7 +105,9 @@ function viewMap() {
   $('#muteBtn').onclick = (e) => { const m = Sound.toggleMute(); e.target.textContent = m ? '🔇 צלילים כבויים' : '🔊 צלילים פועלים'; };
   startMoonPan(); startRovers(); startAlien();
   const cur = $('.mk.current') || $$('.mk.done').pop();
-  if (cur) setTimeout(() => cur.scrollIntoView({ block: 'center', behavior: 'smooth' }), 150);
+  // scroll the page (vertically only) to the current mission. scrollIntoView would also slide the sideways moon strip
+  // to fit the mission's label, leaving the base off-centre (the missions pushed to one edge).
+  if (cur) setTimeout(() => { const r = cur.getBoundingClientRect(); scrollTo({ top: scrollY + r.top + r.height / 2 - innerHeight / 2, behavior: 'smooth' }); }, 150);
 }
 
 // ---------- hopping rovers (tap = big low-gravity jump; all three in the air = combo -> new skin) ----------
