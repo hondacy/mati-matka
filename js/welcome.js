@@ -33,7 +33,7 @@ function showInstallBanner() {
   const bar = document.createElement('div');
   bar.className = 'install-banner';
   bar.innerHTML = deferredInstall
-    ? `<span>📲 אפשר להתקין את האפליקציה בטלפון</span><button class="ib-go">התקנה</button><button class="ib-x" aria-label="סגירה">✕</button>`
+    ? `<span>📲 אפשר להתקין את האפליקציה במכשיר</span><button class="ib-go">התקנה</button><button class="ib-x" aria-label="סגירה">✕</button>`
     : `<span>📲 להתקנה: לחצו על <b>שיתוף</b> ואז <b>"הוספה למסך הבית"</b></span><button class="ib-x" aria-label="סגירה">✕</button>`;
   document.body.appendChild(bar);
   requestAnimationFrame(() => bar.classList.add('show'));
