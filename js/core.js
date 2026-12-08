@@ -22,7 +22,7 @@ function totalStars() { return Object.values(P.stations).reduce((s, x) => s + (x
 function updateStars() { document.getElementById('starCount').textContent = '⭐ ' + totalStars(); }
 function hasContent(st) { return !!(st.video || st.game || st.quiz); }
 function complete(st) { const p = sp(st.id); return (!st.game || p.game.stars > 0) && (!st.quiz || p.quiz.stars > 0); }
-function unlocked(i) { return i === 0 || (hasContent(STATIONS[i]) && complete(STATIONS[i - 1])); }
+function unlocked(i) { return CFG.allOpen || i === 0 || (hasContent(STATIONS[i]) && complete(STATIONS[i - 1])); }
 function starsHTML(n, max = 3) { let s = ''; for (let i = 0; i < max; i++) s += i < n ? '⭐' : '<span class="off">⭐</span>'; return s; }
 
 // time on task
@@ -119,7 +119,7 @@ function viewVideo(id) {
 
 function viewGame(id) {
   const st = STATIONS.find(s => s.id === id); activeStation = id;
-  const rounds = st.game.rounds;
+  const rounds = window.curRounds = st.game.make ? st.game.make() : st.game.rounds;   // make(): a fresh set of rounds each play (review part); curRounds: for the tests
   let r = 0, mistakes = 0, roundMistakes = 0, locked = false;
 
   function render() {
@@ -169,6 +169,7 @@ function viewGame(id) {
     const stars = mistakes <= 1 ? 3 : mistakes <= 4 ? 2 : 1;
     const p = sp(id); p.game.plays++; p.game.stars = Math.max(p.game.stars, stars); save();
     track('game_complete', { station: id, stars, mistakes });
+    if (CFG.reward) CFG.reward('game', stars);
     Sound.win(); confetti();
     h(`<h1>${st.game.done || 'השלב הושלם!'} 🔧</h1>
       <div class="result-stars">${starsHTML(stars)}</div>
@@ -310,4 +311,4 @@ const brandEl = document.querySelector('.topbar .brand');
 if (brandEl) { brandEl.setAttribute('role', 'button'); brandEl.style.cursor = 'pointer'; brandEl.title = 'למפת החלק'; brandEl.onclick = () => go('#/'); }
 window.addEventListener('hashchange', route);
 updateStars();
-route();
+if (CFG.ready) CFG.ready.then(route, route); else route();   // ready: a part that loads content first (the review part fetches the earlier parts)

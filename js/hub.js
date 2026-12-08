@@ -12,7 +12,7 @@
         <h2 class="part-title">${p.title}</h2>
         <div class="part-sub">${p.sub}</div>
         <div class="part-topics">${p.topics.join(' · ')}</div>
-        <div class="part-book">מקביל ל<b>${p.book}</b> ${p.series === false ? '(ספר נפרד)' : `בסדרת "${SERIES}"`}</div>
+        <div class="part-book">${p.review ? `<b>${p.book}</b> – אימון בלי סוף` : `מקביל ל<b>${p.book}</b> ${p.series === false ? '(ספר נפרד)' : `בסדרת "${SERIES}"`}`}</div>
         <div class="part-status ${pr.done >= p.total ? 'done' : ''}">${status}</div>
       </div>
     </a>`;

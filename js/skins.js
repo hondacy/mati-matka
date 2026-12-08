@@ -20,7 +20,10 @@ const SKINS = [
   { name: 'הסוואה', kind: 'camo', pal: [['#6b8e4e', '#3e5a2b'], ['#c2a46b', '#7a5c33'], ['#7f8c99', '#3d4653']] },
   { name: 'כרום', kind: 'chrome' },
   { name: 'פיקסלים', kind: 'pixels', pal: [['#3cb371', '#2d3454'], ['#ff8a3d', '#ffe58a'], ['#7c5cd6', '#7fe0ff']] },
-  { name: 'כוכבים', kind: 'stars', pal: [['#2d6bd6', '#ffe58a'], ['#f05478', '#ffffff'], ['#22a6b3', '#ffc83c']] }
+  { name: 'כוכבים', kind: 'stars', pal: [['#2d6bd6', '#ffe58a'], ['#f05478', '#ffffff'], ['#22a6b3', '#ffc83c']] },
+  { name: 'זוהר', kind: 'glow' },
+  { name: 'מעוינים', kind: 'diamonds', pal: [['#7c5cd6', '#ffc83c'], ['#22a6b3', '#ffffff'], ['#f05478', '#2d3454']] },
+  { name: 'גלים', kind: 'waves', pal: [['#3a6fc4', '#bfe9ff'], ['#3cb371', '#fff3b0'], ['#ff8a3d', '#ffffff']] }
 ];
 // per group: how fast all three must be tapped (ms), and which 3 skins it collects (indices into SKINS; 0 = regular)
 const GROUP_COMBO = {
@@ -28,7 +31,8 @@ const GROUP_COMBO = {
   fish:   { window: 2500, skins: [0, 4, 5, 6], three: 'שלושת' },     // part 2
   rovers: { window: 2000, skins: [0, 7, 8, 9], three: 'שלושת' },     // part 3
   carts:  { window: 1600, skins: [0, 10, 11, 12], three: 'שלוש' },   // part 4
-  drones: { window: 1500, skins: [0, 13, 14, 15], three: 'שלושת' }   // part 5 – the floor: faster is too hard at this age
+  drones: { window: 1500, skins: [0, 13, 14, 15], three: 'שלושת' },  // part 5 – the floor: faster is too hard at this age
+  bots:   { window: 1500, skins: [0, 16, 17, 18], three: 'שלושת' }   // part 6 – stays at the floor
 };
 const groupSkins = (group) => (GROUP_COMBO[group] ? GROUP_COMBO[group].skins : SKINS.map((_, i) => i));
 
@@ -54,6 +58,9 @@ function skinDefs(group, idx) {
       case 'chrome': body = `<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#9aa6c2"/><stop offset=".5" stop-color="#4a5470"/><stop offset=".7" stop-color="#cfd6e4"/><stop offset="1" stop-color="#6b7fa6"/></linearGradient>`; break;
       case 'pixels': body = `<pattern id="${id}" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="${a}"/><rect width="4" height="4" fill="${b}"/><rect x="4" y="4" width="4" height="4" fill="${a}" opacity=".6"/><rect x="4" width="4" height="4" fill="${b}" opacity=".4"/></pattern>`; break;
       case 'stars': body = `<pattern id="${id}" width="16" height="16" patternUnits="userSpaceOnUse"><rect width="16" height="16" fill="${a}"/><path d="M5,1 l1.2,2.6 2.8,.3 -2.1,1.9 .6,2.8 -2.5,-1.4 -2.5,1.4 .6,-2.8 -2.1,-1.9 2.8,-.3 Z" fill="${b}"/><circle cx="12" cy="12" r="1.3" fill="${b}"/></pattern>`; break;
+      case 'glow': body = `<radialGradient id="${id}" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#ffffff"/><stop offset=".4" stop-color="${['#ffe58a', '#7fe0ff', '#ff9ab5'][i]}"/><stop offset="1" stop-color="${['#ff8a3d', '#3a6fc4', '#7c5cd6'][i]}"/></radialGradient>`; break;
+      case 'diamonds': body = `<pattern id="${id}" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="${a}"/><path d="M6,1 L11,6 L6,11 L1,6 Z" fill="${b}"/></pattern>`; break;
+      case 'waves': body = `<pattern id="${id}" width="16" height="8" patternUnits="userSpaceOnUse"><rect width="16" height="8" fill="${a}"/><path d="M0,5 Q4,1 8,5 T16,5" stroke="${b}" stroke-width="2" fill="none"/></pattern>`; break;
       case 'flame': body = `<linearGradient id="${id}" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#d7263d"/><stop offset=".45" stop-color="#ff8a3d"/><stop offset=".8" stop-color="#ffc83c"/><stop offset="1" stop-color="#fff3b0"/></linearGradient>`; break;
     }
     out += body;

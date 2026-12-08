@@ -37,6 +37,12 @@ const PARTS = [
     title: 'בונים עיר בחלל!', sub: 'שלב אחרי שלב בונים תחנת חלל ענקית – ומעצבים אותה כמו שאתם רוצים!',
     book: 'ספר "גאומטריה לבית הספר היסודי"', series: false, key: 'mm_progress_g4geo1', total: 6,
     topics: ['לוח שנה וחישובי זמן', 'מצולעים', 'מדידת שטח', 'סימטרייה', 'תיבות', 'מדידת נפח']
+  },
+  {
+    id: 'g4-rev-p1', internal: "כיתה ד' חזרה חלק 1", label: "חלק ו'", coll: 'g4', path: 'g4/rev-p1/', icon: 'img/part6.svg',
+    title: 'הבית שלי בחלל!', sub: 'נכנסים למודול המגורים, מעצבים אותו – ומתאמנים כמה שרוצים!',
+    book: 'חזרה על כל החלקים', review: true, key: 'mm_progress_g4rev1', total: 5,
+    topics: ['שברים ומספרים גדולים', 'זוויות, עיגול וחשבון', 'כפל, חילוק וסימני התחלקות', 'ראשוניים, נתונים וחזקות', 'גאומטריה']
   }
 ];
 const APP_NAME = 'מתי מטקה';   // the app's name and mascot (img/mascot.svg, icon img/icon.svg) – shown everywhere

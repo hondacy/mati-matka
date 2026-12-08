@@ -1,11 +1,11 @@
 // Caches the app shell so the site opens fast and works offline.
 // Videos are not cached here (they stream from the server).
-const CACHE = 'mm-shell-v29';
+const CACHE = 'mm-shell-v30';
 const SHELL = [
   // the hub + shared engine
   './', 'index.html', 'manifest.webmanifest', 'css/style.css',
-  'js/sound.js', 'js/util.js', 'js/games.js', 'js/skins.js', 'js/parts.js', 'js/hub.js', 'js/core.js', 'js/welcome.js',
-  'img/icon.svg', 'img/icon-192.png', 'img/icon-512.png', 'img/mascot.svg', 'img/world-g4.svg', 'img/part1.svg', 'img/part2.svg', 'img/part3.svg', 'img/part4.svg', 'img/part5.svg', 'donate/', 'donate/index.html',
+  'js/sound.js', 'js/util.js', 'js/games.js', 'js/skins.js', 'js/parts.js', 'js/hub.js', 'js/core.js', 'js/welcome.js', 'js/station3d.js', 'js/stationmodel.js',
+  'img/icon.svg', 'img/icon-192.png', 'img/icon-512.png', 'img/mascot.svg', 'img/world-g4.svg', 'img/part1.svg', 'img/part2.svg', 'img/part3.svg', 'img/part4.svg', 'img/part5.svg', 'img/part6.svg', 'donate/', 'donate/index.html',
   // g4/b10-p1: בונים את טיל החץ!
   'g4/b10-p1/', 'g4/b10-p1/index.html', 'g4/b10-p1/js/data.js', 'g4/b10-p1/js/scene.js', 'g4/b10-p1/js/part1.js',
   // g4/b10-p2: מנווטים למטרה!
@@ -15,7 +15,9 @@ const SHELL = [
   // g4/b12-p1: כורים אבני חן בשביטים!
   'g4/b12-p1/', 'g4/b12-p1/index.html', 'g4/b12-p1/css/part4.css', 'g4/b12-p1/js/data.js', 'g4/b12-p1/js/part4.js',
   // g4/geo-p1: בונים עיר בחלל!
-  'g4/geo-p1/', 'g4/geo-p1/index.html', 'g4/geo-p1/css/part5.css', 'g4/geo-p1/js/data.js', 'g4/geo-p1/js/station3d.js', 'g4/geo-p1/js/part5.js'];
+  'g4/geo-p1/', 'g4/geo-p1/index.html', 'g4/geo-p1/css/part5.css', 'g4/geo-p1/js/data.js', 'g4/geo-p1/js/part5.js',
+  // g4/rev-p1: הבית שלי בחלל! (review; fetches the data.js of all the parts above)
+  'g4/rev-p1/', 'g4/rev-p1/index.html', 'g4/rev-p1/css/part6.css', 'g4/rev-p1/js/data.js', 'g4/rev-p1/js/part6.js', 'g4/rev-p1/js/funzones.js'];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(
   caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())));
