@@ -372,7 +372,7 @@ function finale(score, n, stars) {
       <p class="sub" style="font-size:1.25rem">תפסתם את השביט, העמסתם עגלות, מצאתם גבישים ראשוניים, מיינתם את האוצר – והגעתם עד הלב שלו!<br>כורים מעולים!</p>
       <div class="result-stars">${starsHTML(stars)}</div>
       <p class="sub">${score} תשובות נכונות מתוך ${n} בבדיקה האחרונה · סה״כ ${totalStars()} ⭐ · ${total} 💎 בתיבה</p>
-      <div class="row"><button class="btn green" data-go="#/">למכרה שלי ⛏️</button><button class="btn" data-go="#/chest">🧰 תיבת האוצר</button></div>
+      <div class="row"><button class="btn green" data-go="#/">למכרה שלי ⛏️</button><button class="btn" data-go="#/chest">🧰 תיבת האוצר</button><a class="btn" href="${partURL('g4-geo-p1')}">להמשך: בונים עיר בחלל! 🛰️</a></div>
       ${donateLine()}
     </div>`);
 }

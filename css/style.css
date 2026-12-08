@@ -583,3 +583,25 @@ img[src$="mascot.svg"] { cursor: pointer; }
 .mascot-bubble.out { opacity: 0; }
 .mascot-hop { animation: mascotHop .5s ease-out !important; }
 @keyframes mascotHop { 30% { transform: translateY(-10px) rotate(-8deg); } 60% { transform: translateY(0) rotate(5deg); } }
+
+/* the mascot explains the mission (tap him) */
+.help-row { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 4px 0 10px; font-weight: 700; font-size: .95rem; }
+.help-row .help-mascot { width: 58px; height: 58px; flex: none; animation: mascotBob 2.6s ease-in-out infinite; }
+.mascot-bubble.long { max-width: min(340px, 92vw); font-weight: 700; font-size: 1rem; text-align: start; }
+
+
+/* part 5 game widgets: tiling grid, mirror (symmetry) grid, calendar */
+.tile-grid, .mirror-grid { display: grid; grid-template-columns: repeat(var(--cols), 1fr); gap: 4px; max-width: 340px; margin: 8px auto; direction: ltr; }
+.tg, .mg { aspect-ratio: 1; border: 2px solid #c9d3e6; border-radius: 6px; background: #f3f6fb; cursor: pointer; padding: 0; }
+.tg.on { background: repeating-linear-gradient(45deg, #ffc83c 0 6px, #ffb000 6px 12px); border-color: #c98a00; }
+.mg.on { background: #22a6b3; border-color: #157a84; }
+.mg.fixed { cursor: default; opacity: .95; }
+.mg.fixed:not(.on) { background: #eef1f6; }
+.mg.axis-l { box-shadow: 4px 0 0 -1px #f05478; }
+.cal { max-width: 340px; margin: 8px auto; background: #fff; border: 2px solid #c9d3e6; border-radius: 14px; padding: 8px; }
+.cal-title { text-align: center; font-weight: 800; margin-bottom: 6px; color: var(--purple); }
+.cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; }
+.cal-grid b { font-size: .85rem; color: var(--muted); }
+.cal .cd { padding: 6px 0; min-height: 36px; font-size: 1rem; }
+.cal .cd.mark { outline: 3px solid #f05478; }
+.opt .shape, .options .shape { display: block; margin: 0 auto; max-width: 100%; height: auto; }

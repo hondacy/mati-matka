@@ -31,6 +31,12 @@ const PARTS = [
     title: 'כורים אבני חן בשביטים!', sub: 'תופסים שביטים ליד הירח, חופרים פנימה – ומוצאים אבנים יקרות!',
     book: 'ספר 12', key: 'mm_progress_g4b12p1', total: 5,
     topics: ['שברים – חלק מכמות', 'כפל במאונך, חילוק עם שארית וחילוק במאונך', 'מספרים ראשוניים ומספרים פריקים', 'חקר נתונים וניתוח סיכויים', 'חזקות']
+  },
+  {
+    id: 'g4-geo-p1', internal: "כיתה ד' ספר גאומטריה חלק 1", label: "חלק ה'", coll: 'g4', path: 'g4/geo-p1/', icon: 'img/part5.svg',
+    title: 'בונים עיר בחלל!', sub: 'שלב אחרי שלב בונים תחנת חלל ענקית – ומעצבים אותה כמו שאתם רוצים!',
+    book: 'ספר "גאומטריה לבית הספר היסודי"', series: false, key: 'mm_progress_g4geo1', total: 6,
+    topics: ['לוח שנה וחישובי זמן', 'מצולעים', 'מדידת שטח', 'סימטרייה', 'תיבות', 'מדידת נפח']
   }
 ];
 const APP_NAME = 'מתי מטקה';   // the app's name and mascot (img/mascot.svg, icon img/icon.svg) – shown everywhere
@@ -75,7 +81,7 @@ document.addEventListener('click', (e) => {
   e.stopPropagation(); e.preventDefault();            // in the top bar, don't also go back to the map
   document.querySelectorAll('.mascot-bubble').forEach(b => b.remove());
   const r = m.getBoundingClientRect(), b = document.createElement('div');
-  b.className = 'mascot-bubble'; b.textContent = MASCOT_HELLO;
+  b.className = 'mascot-bubble' + (m.dataset.say ? ' long' : ''); b.textContent = m.dataset.say || MASCOT_HELLO;
   document.body.appendChild(b);
   const w = b.offsetWidth, x = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2));
   b.style.left = x + 'px'; b.style.top = (r.bottom + 10) + 'px';
@@ -83,5 +89,7 @@ document.addEventListener('click', (e) => {
   m.classList.remove('mascot-hop'); void m.offsetWidth; m.classList.add('mascot-hop');
   if (typeof Sound !== 'undefined' && Sound.pop) Sound.pop();
   track('mascot_hello');
-  setTimeout(() => b.classList.add('out'), 3600); setTimeout(() => b.remove(), 4000);
+  const t = m.dataset.say ? 9000 : 3600; setTimeout(() => b.classList.add('out'), t); setTimeout(() => b.remove(), t + 400);
+  b.onclick = () => b.remove();
 }, true);
+addEventListener('hashchange', () => document.querySelectorAll('.mascot-bubble').forEach(b => b.remove()));   // a help bubble never covers the next screen

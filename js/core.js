@@ -74,6 +74,13 @@ function bindStick(el) {
 const countOn = (el) => $$('.seg', el).filter(b => b.dataset.on === '1').length;
 
 // ---------- screens ----------
+// the mascot explains the mission / the game: tap him (the text is in data-say; parts.js shows the bubble)
+function helpMascot(text) {
+  if (!text) return '';
+  const esc = String(text).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+  return `<div class="help-row"><img class="help-mascot" src="${typeof ROOT !== 'undefined' ? ROOT : '../../'}img/mascot.svg" data-say="${esc}" alt="מתי – לחצו להסבר"><span>לחצו על מתי – הוא יסביר מה עושים כאן 👈</span></div>`;
+}
+
 function viewStation(id) {
   const st = STATIONS.find(s => s.id === id); if (!st) return go('#/');
   activeStation = id;
@@ -83,6 +90,7 @@ function viewStation(id) {
   if (st.game) steps.push({ key: 'game', title: st.game.title, meta: p.game.stars ? starsHTML(p.game.stars) : (st.game.sub || ''), done: p.game.stars > 0, color: '#ff8a3d' });
   if (st.quiz) steps.push({ key: 'quiz', title: st.quiz.title, meta: p.quiz.stars ? starsHTML(p.quiz.stars) : `${st.quiz.count} שאלות`, done: p.quiz.stars > 0, color: '#22a6b3' });
   h(`<h1>${CFG.unit} ${STATIONS.indexOf(st) + 1}: ${st.mission}</h1><p class="sub">${st.title}<br>${st.intro || ''}</p>
+    ${helpMascot(st.help)}
     <div class="steps">${steps.map((s, i) => `
       <button class="step ${s.done ? 'done' : ''}" data-go="#/s/${id}/${s.key}">
         <div class="num" style="background:${s.color}"><span>${i + 1}</span></div>
@@ -118,7 +126,7 @@ function viewGame(id) {
     const R = rounds[r], G = GAME_TYPES[R.type];
     roundMistakes = 0; locked = false;
     const MINE = CFG.mine;   // optional per-part game wrapper (part 4: dig for the gem, then strike the right answer to mine it)
-    h(`<h2>🔧 ${st.game.title}</h2>
+    h(`<h2>🔧 ${st.game.title}</h2>${r === 0 ? helpMascot(st.game.help) : ''}
       ${MINE ? MINE.top(r, rounds.length) : `<div class="progress"><div style="width:${(r / rounds.length) * 100}%"></div></div>`}
       <div class="card ${MINE ? 'mine-card' : ''}" id="card" ${MINE ? 'hidden' : ''}>${MINE ? MINE.rockHTML(r) : ''}${G.html(R)}
         <div class="feedback" id="fb"></div>
@@ -144,6 +152,7 @@ function viewGame(id) {
       fb.innerHTML = pick(['נכון! 🎉', 'מצוין! ⭐', 'כל הכבוד! 👏', 'בדיוק! 🙌']) + (res.msg ? `<div class="fb-msg">${res.msg}</div>` : '');
       $$('button', card).forEach(b => b.disabled = true);
       showBelow(fb);
+      if (CFG.reward) CFG.reward('round', roundMistakes, fb);
       const extra = CFG.mine ? CFG.mine.win(card, roundMistakes, r) : 0;
       setTimeout(() => { r++; r < rounds.length ? render() : finish(); }, (res.msg ? 2200 : 1500) + extra);
     } else {
@@ -224,6 +233,7 @@ function viewQuiz(id) {
     p.mistakes = [...wrongList.map(t => ({ t, at: Date.now() })), ...p.mistakes].slice(0, 15);
     save();
     track('quiz_complete', { station: id, score, total: n, stars });
+    if (CFG.reward) CFG.reward('quiz', stars);
     if (stars > 0) { Sound.win(); confetti(stars * 40); }
     const doneNow = complete(st);
     const allDone = STATIONS.every(x => hasContent(x) && complete(x));

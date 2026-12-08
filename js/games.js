@@ -84,6 +84,64 @@ function numlineSVG(from, to, ticks, labels, arrowAt = null, mid = false, marker
 }
 
 const GAME_TYPES = {
+  // ---------- part 5 (space station, geometry) ----------
+  // tiles: tap floor squares to tile an area. R: { w, h, target, rect?:[a,b], prompt? } – rect = must be an a×b rectangle
+  tiles: {
+    html: (R) => `<div class="prompt">${R.prompt || `רצפו ${R.target} משבצות`}</div>
+      <div class="tile-grid" style="--cols:${R.w}">${Array.from({ length: R.w * R.h }, (_, i) => `<button class="tg" data-i="${i}" aria-label="משבצת"></button>`).join('')}</div>
+      <div class="stick-label">מרוצף: <b class="tg-count">0</b> משבצות</div>`,
+    bind: (card) => $$('.tg', card).forEach(t => t.onclick = () => { t.classList.toggle('on'); Sound.pop(); $('.tg-count', card).textContent = $$('.tg.on', card).length; }),
+    check: (card, R, tries) => {
+      const on = $$('.tg.on', card).map(t => +t.dataset.i), n = on.length;
+      let ok = n === R.target, hint = n > R.target ? 'ריצפתם יותר מדי משבצות' : 'צריך לרצף עוד משבצות';
+      if (ok && R.rect) {
+        const xs = on.map(i => i % R.w), ys = on.map(i => Math.floor(i / R.w));
+        const bw = Math.max(...xs) - Math.min(...xs) + 1, bh = Math.max(...ys) - Math.min(...ys) + 1;
+        ok = bw * bh === n && ((bw === R.rect[0] && bh === R.rect[1]) || (bw === R.rect[1] && bh === R.rect[0]));
+        hint = bw * bh !== n ? 'הרצפה צריכה להיות מלבן מלא – בלי חורים ובלי בליטות' : `המלבן צריך להיות ${R.rect[0]} על ${R.rect[1]}`;
+      }
+      if (!ok && tries >= 1 && R.rect) hint = `רמז: ${R.rect[1]} שורות, ובכל שורה ${R.rect[0]} משבצות`;
+      return { ok, hint };
+    }
+  },
+  // mirror: complete the symmetric window. R: { w (even), h, left:[indices of lit cells in the left half, as x + y*w], axis:'v', prompt? }
+  mirror: {
+    html: (R) => {
+      const lit = new Set(R.left);
+      return `<div class="prompt">${R.prompt || 'השלימו את החלון כך שיהיה סימטרי לפי הציר'}</div>
+        <div class="mirror-grid" style="--cols:${R.w}">${Array.from({ length: R.w * R.h }, (_, i) => { const x = i % R.w, left = x < R.w / 2;
+          return `<button class="mg ${left ? 'fixed' : ''} ${left && lit.has(i) ? 'on' : ''} ${x === R.w / 2 - 1 ? 'axis-l' : ''}" data-i="${i}" ${left ? 'disabled' : ''} aria-label="משבצת"></button>`; }).join('')}</div>
+        <div class="stick-label">הקו המקווקו הוא ציר הסימטרייה. לחצו על משבצות בצד ימין של הציר.</div>`;
+    },
+    bind: (card) => $$('.mg:not(.fixed)', card).forEach(t => t.onclick = () => { t.classList.toggle('on'); Sound.pop(); }),
+    check: (card, R, tries) => {
+      const lit = new Set(R.left), want = new Set([...lit].map(i => { const x = i % R.w, y = Math.floor(i / R.w); return (R.w - 1 - x) + y * R.w; }));
+      const on = new Set($$('.mg.on:not(.fixed)', card).map(t => +t.dataset.i));
+      const ok = on.size === want.size && [...want].every(i => on.has(i));
+      const extra = [...on].filter(i => !want.has(i)).length, missing = [...want].filter(i => !on.has(i)).length;
+      let hint = extra ? 'יש משבצת צבועה שאין לה בת־זוג בצד השני' : 'חסרות עוד משבצות';
+      if (tries >= 1) hint = `רמז: כל משבצת נמצאת באותו מרחק מהציר כמו בת־הזוג שלה (חסרות ${missing}, מיותרות ${extra})`;
+      return { ok, hint };
+    }
+  },
+  // calendar: tap the right day. R: { month, startDay (0=Sunday), days, prompt, answer, mark? }
+  calendar: {
+    choice: true,
+    html: (R) => {
+      const dn = ['א', 'ב', 'ג', 'ד', 'ה', 'ו', 'ש'];
+      const cells = Array.from({ length: R.startDay }, () => '<span></span>').concat(Array.from({ length: R.days }, (_, i) =>
+        `<button class="cd opt ${R.mark === i + 1 ? 'mark' : ''}" data-k="${i + 1}">${i + 1}</button>`));
+      return `<div class="prompt">${R.prompt}</div>
+        <div class="cal"><div class="cal-title">${R.month}</div><div class="cal-grid">${dn.map(d => `<b>${d}</b>`).join('')}${cells.join('')}</div></div>`;
+    },
+    check: (card, R, tries, k) => {
+      const ok = k === R.answer;
+      let hint = k < R.answer ? 'מוקדם מדי – המשיכו לספור' : 'מאוחר מדי – ספרו שוב';
+      if (tries >= 1) hint = R.hint || hint;
+      return { ok, hint };
+    }
+  },
+
   // ---------- mission 1: fractions on the rocket body ----------
   fill: {
     html: (R) => {

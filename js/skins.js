@@ -17,14 +17,18 @@ const SKINS = [
   { name: 'קרח', kind: 'ice' },
   { name: 'ניאון', kind: 'neon' },
   { name: 'שיש', kind: 'marble', pal: [['#f4f1ea', '#9aa6c2'], ['#e8e0d0', '#b08a5a'], ['#e6ecf5', '#6b7fa6']] },
-  { name: 'הסוואה', kind: 'camo', pal: [['#6b8e4e', '#3e5a2b'], ['#c2a46b', '#7a5c33'], ['#7f8c99', '#3d4653']] }
+  { name: 'הסוואה', kind: 'camo', pal: [['#6b8e4e', '#3e5a2b'], ['#c2a46b', '#7a5c33'], ['#7f8c99', '#3d4653']] },
+  { name: 'כרום', kind: 'chrome' },
+  { name: 'פיקסלים', kind: 'pixels', pal: [['#3cb371', '#2d3454'], ['#ff8a3d', '#ffe58a'], ['#7c5cd6', '#7fe0ff']] },
+  { name: 'כוכבים', kind: 'stars', pal: [['#2d6bd6', '#ffe58a'], ['#f05478', '#ffffff'], ['#22a6b3', '#ffc83c']] }
 ];
 // per group: how fast all three must be tapped (ms), and which 3 skins it collects (indices into SKINS; 0 = regular)
 const GROUP_COMBO = {
   birds:  { window: 3000, skins: [0, 1, 2, 3], three: 'שלוש' },      // part 1
   fish:   { window: 2500, skins: [0, 4, 5, 6], three: 'שלושת' },     // part 2
   rovers: { window: 2000, skins: [0, 7, 8, 9], three: 'שלושת' },     // part 3
-  carts:  { window: 1600, skins: [0, 10, 11, 12], three: 'שלוש' }    // part 4
+  carts:  { window: 1600, skins: [0, 10, 11, 12], three: 'שלוש' },   // part 4
+  drones: { window: 1500, skins: [0, 13, 14, 15], three: 'שלושת' }   // part 5 – the floor: faster is too hard at this age
 };
 const groupSkins = (group) => (GROUP_COMBO[group] ? GROUP_COMBO[group].skins : SKINS.map((_, i) => i));
 
@@ -47,6 +51,9 @@ function skinDefs(group, idx) {
       case 'neon': body = `<linearGradient id="${id}" x1="0" y1="0" x2="1" y2="0" gradientTransform="rotate(${30 + i * 20})"><stop offset="0" stop-color="#ff3cac"/><stop offset=".5" stop-color="#784ba0"/><stop offset="1" stop-color="#2b86c5"/></linearGradient>`; break;
       case 'marble': body = `<pattern id="${id}" width="24" height="24" patternUnits="userSpaceOnUse"><rect width="24" height="24" fill="${a}"/><path d="M0,6 Q8,2 12,9 T24,8 M0,18 Q6,14 12,20 T24,17" stroke="${b}" stroke-width="1.2" fill="none" opacity=".8"/></pattern>`; break;
       case 'camo': body = `<pattern id="${id}" width="20" height="20" patternUnits="userSpaceOnUse"><rect width="20" height="20" fill="${a}"/><path d="M2,4 q4,-3 7,1 q2,4 -3,5 q-5,0 -4,-6 Z M12,12 q5,-2 6,3 q0,4 -5,3 q-3,-2 -1,-6 Z" fill="${b}"/></pattern>`; break;
+      case 'chrome': body = `<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#9aa6c2"/><stop offset=".5" stop-color="#4a5470"/><stop offset=".7" stop-color="#cfd6e4"/><stop offset="1" stop-color="#6b7fa6"/></linearGradient>`; break;
+      case 'pixels': body = `<pattern id="${id}" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="${a}"/><rect width="4" height="4" fill="${b}"/><rect x="4" y="4" width="4" height="4" fill="${a}" opacity=".6"/><rect x="4" width="4" height="4" fill="${b}" opacity=".4"/></pattern>`; break;
+      case 'stars': body = `<pattern id="${id}" width="16" height="16" patternUnits="userSpaceOnUse"><rect width="16" height="16" fill="${a}"/><path d="M5,1 l1.2,2.6 2.8,.3 -2.1,1.9 .6,2.8 -2.5,-1.4 -2.5,1.4 .6,-2.8 -2.1,-1.9 2.8,-.3 Z" fill="${b}"/><circle cx="12" cy="12" r="1.3" fill="${b}"/></pattern>`; break;
       case 'flame': body = `<linearGradient id="${id}" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#d7263d"/><stop offset=".45" stop-color="#ff8a3d"/><stop offset=".8" stop-color="#ffc83c"/><stop offset="1" stop-color="#fff3b0"/></linearGradient>`; break;
     }
     out += body;
@@ -168,6 +175,13 @@ const ACCESSORIES = {
     { name: 'שפם', svg: `<path d="M70,54 q-8,-6 -16,0 q-6,5 -12,-1 q6,10 16,6 q8,-3 12,-5 q4,2 12,5 q10,4 16,-6 q-6,6 -12,1 q-8,-6 -16,0 Z" fill="#3b2a20"/>` },
     { name: 'כתר', svg: `<path d="M44,14 L48,-8 L58,6 L70,-12 L82,6 L92,-8 L96,14 Z" fill="#ffc83c" stroke="#2d3454" stroke-width="3" stroke-linejoin="round"/><circle cx="70" cy="2" r="4" fill="#f05478"/>` },
     { name: 'כובע מסיבה', svg: `<path d="M70,-34 L54,8 L86,8 Z" fill="#7c5cd6" stroke="#2d3454" stroke-width="3" stroke-linejoin="round"/><path d="M64,-14 l12,4 M60,-2 l20,6" stroke="#ffc83c" stroke-width="3"/><circle cx="70" cy="-35" r="5" fill="#f05478" stroke="#2d3454" stroke-width="2"/>` }
+  ],
+  cat: [ // viewBox 0 0 140 160 – eyes at (56,58) (84,58), nose (70,72), hard hat y≈20-44, overalls y≈96-122
+    { name: 'משקפי שמש', svg: `<rect x="44" y="50" width="24" height="17" rx="6" fill="#2d3454"/><rect x="72" y="50" width="24" height="17" rx="6" fill="#2d3454"/><path d="M68,57 h4" stroke="#2d3454" stroke-width="4"/><path d="M48,54 h7 M76,54 h7" stroke="#fff" stroke-width="2" opacity=".6"/>` },
+    { name: 'עניבת פרפר', svg: `<path d="M70,92 L54,84 L54,100 Z M70,92 L86,84 L86,100 Z" fill="#f05478" stroke="#2d3454" stroke-width="3" stroke-linejoin="round"/><circle cx="70" cy="92" r="4.5" fill="#ffc83c" stroke="#2d3454" stroke-width="2"/>` },
+    { name: 'פעמון', svg: `<path d="M44,92 Q70,102 96,92" stroke="#f05478" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="70" cy="101" r="7" fill="#ffc83c" stroke="#2d3454" stroke-width="2.5"/><path d="M66,103 h8" stroke="#2d3454" stroke-width="2"/>` },
+    { name: 'כתר', svg: `<path d="M48,22 L52,0 L61,14 L70,-4 L79,14 L88,0 L92,22 Z" fill="#ffc83c" stroke="#2d3454" stroke-width="3" stroke-linejoin="round"/><circle cx="70" cy="10" r="4" fill="#f05478"/>` },
+    { name: 'כובע מסיבה', svg: `<path d="M70,-28 L56,18 L84,18 Z" fill="#3cb371" stroke="#2d3454" stroke-width="3" stroke-linejoin="round"/><path d="M64,-8 l12,4 M60,6 l20,6" stroke="#ffc83c" stroke-width="3"/><circle cx="70" cy="-29" r="5" fill="#f05478" stroke="#2d3454" stroke-width="2"/>` }
   ],
   alien: [ // viewBox 0 0 140 160 – three eyes at (48,64) (70,54) (92,64), mouth y≈88, top of head y≈26
     { name: 'משקפי שמש', svg: `<rect x="34" y="56" width="26" height="16" rx="6" fill="#2d3454"/><rect x="57" y="44" width="26" height="18" rx="6" fill="#2d3454"/><rect x="80" y="56" width="26" height="16" rx="6" fill="#2d3454"/><path d="M38,59 h7 M61,47 h7 M84,59 h7" stroke="#fff" stroke-width="2" opacity=".6"/>` },
